@@ -16,7 +16,12 @@ export const metadata: Metadata = pageMetadata({
   keywords: ["AI music pricing", "AI song generator plans", "AI music subscription", "AI music credits"],
 });
 
-export default function PricingPage() {
+export default async function PricingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; reason?: string }>;
+}) {
+  const { error = "", reason = "" } = await searchParams;
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -47,6 +52,14 @@ export default function PricingPage() {
 
       <section className="section" style={{ paddingBottom: 0 }}>
         <div className="container">
+          {error ? (
+            <div className="auth-error-note" role="alert">
+              <strong>Google sign-in failed.</strong> We could not complete the login
+              ({error}
+              {reason ? ` · ${reason}` : ""}). Please try again — if it keeps failing,
+              contact <a href="mailto:support@flowaimusic.com">support@flowaimusic.com</a>.
+            </div>
+          ) : null}
           <div className="pricing-promo-banner" role="status">
             <span className="pricing-promo-banner__tag">Limited time · 30% off</span>
             <strong>Creator is now $6/month — was $9.</strong>

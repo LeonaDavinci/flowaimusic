@@ -59,8 +59,13 @@ export async function exchangeGoogleCode(
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data?.access_token) {
-    throw new Error(
-      data?.error_description || data?.error || `Google token exchange failed (HTTP ${res.status}).`,
+    /* Carry Google's machine-readable error (invalid_client, invalid_grant,
+       redirect_uri_mismatch, ...) so the callback can surface the cause. */
+    throw Object.assign(
+      new Error(
+        data?.error_description || data?.error || `Google token exchange failed (HTTP ${res.status}).`,
+      ),
+      { code: String(data?.error || `http_${res.status}`) },
     );
   }
   return data;
@@ -85,9 +90,10 @@ export async function fetchGoogleProfile(accessToken: string): Promise<GooglePro
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data?.sub) {
-    throw new Error(
-      data?.error_description || `Could not read your Google profile (HTTP ${res.status}).`,
-    );
+    const detail = typeof data?.error === "object" ? data?.error?.message : data?.error_description;
+    throw Object.assign(new Error(detail || `Could not read your Google profile (HTTP ${res.status}).`), {
+      code: `userinfo_http_${res.status}`,
+    });
   }
   return {
     sub: String(data.sub),

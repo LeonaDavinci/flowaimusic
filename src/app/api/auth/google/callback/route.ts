@@ -16,8 +16,12 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const fail = (origin: string, code: string) =>
-  NextResponse.redirect(new URL(`/pricing?error=${code}`, origin));
+const fail = (origin: string, code: string, reason?: string) => {
+  const target = new URL("/pricing", origin);
+  target.searchParams.set("error", code);
+  if (reason) target.searchParams.set("reason", reason.slice(0, 64));
+  return NextResponse.redirect(target);
+};
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -36,8 +40,9 @@ export async function GET(request: Request) {
     );
     profile = await fetchGoogleProfile(tokens.access_token);
   } catch (err) {
-    console.error("[auth/google] exchange failed:", (err as Error).message);
-    return fail(url.origin, "google_exchange_failed");
+    const reason = String((err as { code?: string })?.code || "unknown");
+    console.error("[auth/google] exchange failed:", reason, "-", (err as Error).message);
+    return fail(url.origin, "google_exchange_failed", reason);
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) return fail(url.origin, "auth_email_invalid");
