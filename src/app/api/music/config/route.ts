@@ -7,9 +7,11 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const NO_STORE = { headers: { "Cache-Control": "no-store" } };
+const PAID_PLANS = new Set(["creator", "pro", "studio"]);
+const isPaid = (plan?: string | null) => PAID_PLANS.has(String(plan || "").toLowerCase());
 
 /* Capability probe for the studio: which AI music models are enabled and
-   whether the visitor can use them (SeeAPI generation requires sign-in).
+   whether the visitor can use them (generation requires sign-in + paid plan).
    Signed-in users also get their live ledger balances. */
 export async function GET(request: Request) {
   const session = sessionFromRequest(request);
@@ -38,6 +40,7 @@ export async function GET(request: Request) {
     {
       seeapiReady: hasSeeApiKey(),
       signedIn: Boolean(session),
+      paid: Boolean(isPaid(session?.plan) || isPaid(usage?.plan)),
       models: MUSIC_MODELS,
       defaultModel: MUSIC_MODELS[0]?.id || null,
       usage,

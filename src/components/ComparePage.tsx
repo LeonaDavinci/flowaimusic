@@ -136,7 +136,7 @@ export function ComparePage({ data }: { data: CompareData }) {
             Competitor figures below were read from each provider&apos;s public pricing page on the
             dates shown and can change without notice. Flow AI Music figures come from our own{" "}
             <Link href="/pricing">pricing page</Link>. We do not run side-by-side audio tests here —
-            use the free trial of each tool and listen for yourself before deciding.
+            compare the entry plans and listen for yourself before deciding.
           </p>
           <ul>
             {data.sources.map((s) => (
@@ -148,7 +148,7 @@ export function ComparePage({ data }: { data: CompareData }) {
 
           <div className="section-actions">
             <Link href="/studio" className="btn btn-primary btn-lg" data-track="cta_click" data-placement={data.slug}>
-              Try Flow AI Music free
+              Open the Flow AI Music studio
             </Link>
             <Link href="/pricing" className="btn btn-ghost btn-lg">See our plans</Link>
           </div>

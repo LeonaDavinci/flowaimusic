@@ -82,7 +82,7 @@ const data: UseCaseData = {
   downloadPoints: [
     "One generation uses 24–35 credits depending on the model (M1 24, M2 29, M3 35).",
     "Monthly credits and downloads reset each billing period; unused allowance does not carry over.",
-    "A free account gets one song to try the workflow.",
+    "A paid plan is required to generate; monthly credits and downloads reset each billing period.",
     "Music video generation is a planned feature and is not available yet.",
   ],
   faqs: [
@@ -104,7 +104,7 @@ const data: UseCaseData = {
     },
   ],
   ctaTitle: "Make the sound of your next clip.",
-  ctaSubtitle: "One free song to try the workflow — describe the hook and hear it back.",
+  ctaSubtitle: "Pick a plan, describe the hook and hear it back as a full-length track.",
 };
 
 export default function Page() {

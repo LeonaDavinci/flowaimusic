@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
     "best AI music generators",
     "AI music generator comparison",
     "Suno vs Udio alternatives",
-    "best free AI music generator",
+    "affordable AI music generators",
   ],
 });
 
@@ -29,14 +29,14 @@ const data: CompareData = {
   metaDescription:
     "A neutral comparison of leading AI music generators — Suno, Udio and Flow AI Music — covering price, credits, downloads, editing tools and licensing, with figures checked in November 2026.",
   shortAnswer:
-    "Suno suits users who want a large free tier and a full studio workspace; Udio suits hands-on editing and community discovery; Flow AI Music suits a low-cost, plain-language workflow with generous download allowances. Run the same prompt through each free option and judge the audio yourself.",
+    "Suno suits users who want a large free tier and a full studio workspace; Udio suits hands-on editing and community discovery; Flow AI Music suits a low-cost, plain-language workflow with generous download allowances. Compare entry plans with the same prompt and judge the audio yourself.",
   columns: ["Flow AI Music", "Suno", "Udio"],
   rows: [
     { label: "Entry paid tier", values: ["Creator $6/mo (limited time, was $9)", "Pro $10/mo ($8 yearly)", "Standard $10/mo ($8 yearly)"] },
     { label: "Top tier listed here", values: ["Studio $28/mo", "Premier $30/mo ($24 yearly)", "Pro $30/mo ($24 yearly)"] },
     { label: "Monthly credits at entry tier", values: ["2,400 (~100 songs)", "2,500", "2,400"] },
     { label: "Downloads at entry tier", values: ["60/mo", "20/mo", "Not stated on pricing page"] },
-    { label: "Free option", values: ["1 free song per account", "50 credits/day, no downloads", "10 credits/day, 3 full songs/day"] },
+    { label: "Free option", values: ["No free generation; paid plan required", "50 credits/day, no downloads", "10 credits/day, 3 full songs/day"] },
     { label: "Commercial use on paid plans", values: ["Yes", "Yes", "Check current terms"] },
     { label: "Signature strength", values: ["Conversational edits, clear song/download ratio", "Suno Studio DAW, large free tier", "Direct audio editing, public community"] },
     { label: "Music video", values: ["Planned, not available", "Visual credits on Platinum tier", "Not listed on pricing page"] },
@@ -68,13 +68,13 @@ const data: CompareData = {
       paragraphs: [
         "Suno is the broadest platform: a large free tier, advanced models, and a Suno Studio workspace with MIDI and effects on its higher plans. Its entry Pro tier lists 2,500 credits and 20 monthly downloads at $10 per month.",
         "Udio emphasises direct control over audio — extend, inpaint, remix, voice control, style reference — plus a large public community. Its Standard tier lists 2,400 credits at $10 per month; the pricing excerpt checked for this page did not state a download allowance or commercial terms.",
-        "Flow AI Music is the smallest of the three and is built around a describe-and-revise loop. Creator is $6 per month for a limited time (regularly $9) with about 100 songs and 60 monthly downloads; the free option is one song per signed-in account, and music video generation is planned rather than available.",
+        "Flow AI Music is the smallest of the three and is built around a describe-and-revise loop. Creator is $6 per month for a limited time (regularly $9) with about 100 songs and 60 monthly downloads; a paid plan is required to generate, and music video generation is planned rather than available.",
       ],
     },
     {
       heading: "What to test before you pay",
       paragraphs: [
-        "Use the free option of each tool with the same prompt — same genre, mood and length — and listen on the speakers you will actually use. Note the intro quality, whether the structure develops, how the vocal sits, and how easy it is to get the change you asked for.",
+        "Use the lowest-cost paid option of each tool with the same prompt — same genre, mood and length — and listen on the speakers you will actually use. Note the intro quality, whether the structure develops, how the vocal sits, and how easy it is to get the change you asked for.",
         "Then test the revise step, not just the first generation. The difference between tools usually shows up when you ask for a smaller drum part or a different ending, not in the first take.",
       ],
       bullets: [
@@ -89,7 +89,7 @@ const data: CompareData = {
     heading: "A short verdict, with the bias disclosed",
     paragraphs: [
       "We publish this page at Flow AI Music, so note the bias: we describe our own features in detail and competitor gaps carefully. The figures above come from public pricing pages with dates, and we do not claim our audio is better.",
-      "If you want a full studio, look at Suno. If you want deep audio editing and a community, look at Udio. If you want a straightforward, low-cost tool with a clear song-to-download ratio and plain-language edits, Flow AI Music is worth the free test. For most people the honest answer is to try two of them on the same brief and keep the one that fits the way you work.",
+      "If you want a full studio, look at Suno. If you want deep audio editing and a community, look at Udio. If you want a straightforward, low-cost tool with a clear song-to-download ratio and plain-language edits, Flow AI Music is worth a low-cost test. For most people the honest answer is to try two of them on the same brief and keep the one that fits the way you work.",
     ],
   },
   faqs: [
@@ -99,7 +99,7 @@ const data: CompareData = {
     },
     {
       q: "Which generator has the best free tier?",
-      a: "Suno lists 50 credits per day with no downloads and no commercial rights; Udio lists 10 credits per day with a limit of three full-length songs per day. Flow AI Music gives one free full song per signed-in account. For ongoing free experimentation, Suno and Udio offer more.",
+      a: "Suno lists 50 credits per day with no downloads and no commercial rights; Udio lists 10 credits per day with a limit of three full-length songs per day. Flow AI Music has no free generation tier — a paid plan is required — so Suno and Udio offer more for free experimentation.",
     },
     {
       q: "Can I use the music commercially?",
@@ -120,7 +120,7 @@ const data: CompareData = {
     { label: "Flow AI Music pricing page", url: "https://www.flowaimusic.com/pricing", checked: "2026-11-27" },
   ],
   ctaTitle: "Judge with your ears, not a ranking.",
-  ctaSubtitle: "One free song, no card — the fastest way to decide which tool fits your workflow.",
+  ctaSubtitle: "Compare the plans, then use the same brief across tools to decide which fits your workflow.",
 };
 
 export default function Page() {

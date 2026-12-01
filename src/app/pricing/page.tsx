@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     "Compare Flow AI Music plans: Creator, Pro and Studio. Monthly credits, songs included, monthly song downloads, concurrent generations, stem export, commercial use and team features.",
   path: "/pricing",
-  keywords: ["AI music pricing", "free AI song generator", "AI music subscription", "AI music credits"],
+  keywords: ["AI music pricing", "AI song generator plans", "AI music subscription", "AI music credits"],
 });
 
 export default function PricingPage() {
@@ -36,10 +36,11 @@ export default function PricingPage() {
             <Link href="/">Home</Link> <span>/</span> <span>Pricing</span>
           </div>
           <span className="eyebrow">Simple pricing</span>
-          <h1>Make music for free. Pay when you make a lot of it.</h1>
+          <h1>Pick a plan. Turn the song in your head into a real one.</h1>
           <p>
-            Every plan creates full-length songs. Higher tiers add credits,
-            concurrency, exports and team tools. Cancel any time.
+            Every paid plan creates full-length songs with monthly credits and
+            downloads. Higher tiers add concurrency, exports and team tools.
+            Cancel any time.
           </p>
         </div>
       </section>
@@ -113,8 +114,8 @@ export default function PricingPage() {
       </section>
 
       <CtaBanner
-        title="Start with your free track."
-        subtitle="One free AI song after you sign in with Google, no card required. Upgrade when your ideas outgrow it."
+        title="Start with the Creator plan."
+        subtitle="Sign in with Google, choose a plan from $6/month and start generating full-length AI songs. Cancel any time."
       />
     </main>
   );

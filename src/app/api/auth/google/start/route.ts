@@ -22,7 +22,8 @@ export async function GET(request: Request) {
   }
 
   const state = crypto.randomBytes(24).toString("hex");
-  const res = NextResponse.redirect(buildGoogleAuthUrl(state));
+  const redirectUri = new URL("/api/auth/google/callback", url.origin).toString();
+  const res = NextResponse.redirect(buildGoogleAuthUrl(state, redirectUri));
   res.headers.append("Set-Cookie", cookieString(GOOGLE_STATE_COOKIE, state, STATE_TTL));
   res.headers.append(
     "Set-Cookie",

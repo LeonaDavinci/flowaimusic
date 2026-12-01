@@ -83,7 +83,7 @@ const data: UseCaseData = {
   downloadPoints: [
     "One generation uses 24–35 credits depending on the model (M1 24, M2 29, M3 35).",
     "Monthly credits and downloads reset each billing period and do not roll over.",
-    "A free account gets one song to test a cue before choosing a plan.",
+    "A paid plan is required to generate cues; monthly credits and downloads reset each billing period.",
     "Music video generation is a planned feature and is not available yet.",
   ],
   faqs: [
@@ -100,8 +100,8 @@ const data: UseCaseData = {
       a: "Higher plans add WAV and separated stems. Check the pricing page for the tier that includes them.",
     },
     {
-      q: "Is there a free way to try a game cue?",
-      a: "Yes. A free account gets one song generation so you can test the prompt workflow before subscribing.",
+      q: "Can I try a game cue before subscribing?",
+      a: "You can browse sample tracks and prompts for free. Generating your own cue requires a paid plan starting at $6 per month.",
     },
   ],
   ctaTitle: "Score your world, one scene at a time.",

@@ -149,9 +149,9 @@ export default function GuidePage() {
           </p>
           <p>
             For commercial work, check the licence included with your plan on
-            the <Link href="/pricing">pricing page</Link>. The free tier is
-            designed for experimenting; paid tiers add commercial use rights and
-            higher export formats.
+            the <Link href="/pricing">pricing page</Link>. All Flow AI Music
+            paid plans include commercial use rights; higher tiers add WAV and
+            stem export.
           </p>
 
           <h2 id="faq">5. Common questions</h2>

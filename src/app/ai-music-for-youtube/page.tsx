@@ -82,13 +82,13 @@ const data: UseCaseData = {
   downloadPoints: [
     "One generation uses 24–35 credits depending on the model (M1 24, M2 29, M3 35).",
     "Monthly credits and downloads reset at the start of each billing period and do not roll over.",
-    "A free account gets one song to test the workflow before choosing a plan.",
+    "A paid plan is required to generate music; monthly credits and downloads reset each billing period.",
     "Music video generation is a planned feature and is not available yet.",
   ],
   faqs: [
     {
       q: "Can I use the music in a monetised YouTube video?",
-      a: "Paid Flow AI Music plans include a commercial use licence. The free take is for trying the tool; check the pricing page and terms for the exact scope before publishing.",
+      a: "Paid Flow AI Music plans include a commercial use licence. Check the pricing page and terms for the exact scope before publishing.",
     },
     {
       q: "How do I get music that is exactly my video's length?",
@@ -104,7 +104,7 @@ const data: UseCaseData = {
     },
   ],
   ctaTitle: "Your next video needs a soundtrack.",
-  ctaSubtitle: "Describe the scene, hear a take, and cut it to fit — one free song to start.",
+  ctaSubtitle: "Choose a plan, describe the scene, hear a take, and cut it to fit your edit.",
 };
 
 export default function Page() {

@@ -32,7 +32,7 @@ const data: CompareData = {
     { label: "Approx. songs / month", values: ["~100", "Not stated as a song count", "Not stated as a song count"] },
     { label: "Song downloads / month", values: ["60", "20", "60"] },
     { label: "Commercial use", values: ["Included on paid plans", "Included", "Included"] },
-    { label: "Free tier", values: ["1 free song after Google sign-in", "50 credits per day, no downloads", "—"] },
+    { label: "Free tier", values: ["No free generation; paid plan required", "50 credits per day, no downloads", "—"] },
     { label: "Stem separation", values: ["WAV & stems on higher tiers", "2 types on Pro, 3 on Premier", "3 types"] },
     { label: "Full DAW / Studio workspace", values: ["Not offered", "Suno Studio not on Pro", "Suno Studio included"] },
     { label: "Music video", values: ["Planned, not available", "Visual credits on Platinum tier only", "Not on this tier"] },
@@ -67,10 +67,10 @@ const data: CompareData = {
       ],
     },
     {
-      heading: "Free tiers and trying before paying",
+      heading: "Free tiers and entry plans",
       paragraphs: [
-        "Suno advertises a free tier with 50 credits per day, standard features, no monthly song downloads and no commercial rights. Flow AI Music requires a Google sign-in and gives each new account one free full song to test the workflow; paid plans add the download allowance and commercial licence.",
-        "Neither free tier is a full substitute for the paid product. Use them to hear the output quality and decide whether the editing model feels natural to you.",
+        "Suno advertises a free tier with 50 credits per day, standard features, no monthly song downloads and no commercial rights. Flow AI Music has no free generation tier: a Google sign-in and a paid plan are required to create, and paid plans include the download allowance and commercial licence.",
+        "Suno's free tier is not a full substitute for its paid product, and Flow has no free generation tier. Compare the entry plans and decide whether the editing model feels natural to you.",
       ],
     },
   ],
@@ -88,7 +88,7 @@ const data: CompareData = {
     },
     {
       q: "Does Flow AI Music have a free plan like Suno?",
-      a: "Flow gives each signed-in account one free song to try the workflow. Suno lists a free tier with daily credits but no downloads and no commercial rights. Neither free option includes the full paid feature set.",
+      a: "No. You can browse Flow AI Music and listen to sample tracks for free, but generating your own songs requires a paid plan starting at $6 per month. Suno lists a free tier with daily credits but no downloads and no commercial rights.",
     },
     {
       q: "Which has more song downloads?",
@@ -104,7 +104,7 @@ const data: CompareData = {
     { label: "Flow AI Music pricing page", url: "https://www.flowaimusic.com/pricing", checked: "2026-11-27" },
   ],
   ctaTitle: "Hear the difference for yourself.",
-  ctaSubtitle: "One free song, no card — put the same prompt into both tools and decide with your ears.",
+  ctaSubtitle: "Check the plan that fits your output, then put the same prompt into both tools and decide with your ears.",
 };
 
 export default function Page() {

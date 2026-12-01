@@ -651,8 +651,8 @@ export const CAPABILITIES: Capability[] = [
   },
   {
     id: "credits",
-    title: "One free take",
-    description: "Every new account gets one free AI-generated song — no card required.",
+    title: "Credits that add up",
+    description: "Every paid plan includes monthly credits and a clear songs-per-month estimate.",
     tone: "sun",
   },
   {
@@ -801,8 +801,8 @@ export const COMPARE_ROWS = [
 
 export const FAQS = [
   {
-    q: "Is Flow AI Music free to start?",
-    a: "Yes. Sign in with Google and your first AI-generated song is free — no credit card required. After that free take, choose a plan to keep creating.",
+    q: "Do I need a paid plan to generate music?",
+    a: "Yes. Browsing and sample tracks are free, but generating your own AI music requires a Google sign-in and an active paid plan. Creator starts at $6 per month with 2,400 credits and 60 downloads.",
   },
   {
     q: "Do I own the songs I make?",

@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "./Icons";
 import { StudioPlayer } from "./StudioPlayer";
-import { renderSong, revokeAudio } from "@/lib/music-engine";
 
 type MusicModelOption = { id: string; label: string; credits: number; blurb: string };
 
 type StudioConfig = {
   seeapiReady: boolean;
   signedIn: boolean;
+  paid: boolean;
   models: MusicModelOption[];
   defaultModel: string | null;
   usage?: {
@@ -68,7 +68,7 @@ export function StudioClient({ brief, persona }: { brief: string; persona: strin
     {
       id: 2,
       role: "assistant",
-      text: `On it. I hear ${persona === "producer" ? "a producer session" : "a full arrangement"} in this. Pick a style and press Generate — the studio layers real audio waveforms in your browser, right now.`,
+      text: `On it. I hear ${persona === "producer" ? "a producer session" : "a full arrangement"} in this. Pick a style and press Generate — AI music generation needs a Google sign-in and a paid plan.`,
     },
   ]);
   const [input, setInput] = useState("");
@@ -78,14 +78,12 @@ export function StudioClient({ brief, persona }: { brief: string; persona: strin
   const [modelId, setModelId] = useState<string>("");
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [progressNote, setProgressNote] = useState("Layering waveforms locally with the Web Audio API");
+  const [progressNote, setProgressNote] = useState("Preparing your AI generation…");
   const [take, setTake] = useState(0);
   const [current, setCurrent] = useState<Take | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [lastErrorKind, setLastErrorKind] = useState<"signIn" | "subscribe" | null>(null);
   const feedRef = useRef<HTMLDivElement>(null);
-  const sourceUrls = useRef<string[]>([]);
-  const latestSrc = useRef<string | null>(null);
   const pollAbort = useRef(false);
 
   useEffect(() => {
@@ -95,8 +93,6 @@ export function StudioClient({ brief, persona }: { brief: string; persona: strin
   useEffect(() => {
     return () => {
       pollAbort.current = true;
-      sourceUrls.current.forEach((url) => revokeAudio(url));
-      revokeAudio(latestSrc.current);
     };
   }, []);
 
@@ -110,7 +106,7 @@ export function StudioClient({ brief, persona }: { brief: string; persona: strin
         setModelId((prev) => prev || data.defaultModel || data.models[0]?.id || "");
       })
       .catch(() => {
-        /* config probe is optional — local engine still works */
+        /* the generate handler will report a clear error if config is unavailable */
       });
     return () => {
       alive = false;
@@ -139,9 +135,9 @@ export function StudioClient({ brief, persona }: { brief: string; persona: strin
         signIn: true,
       });
     }
-    if (body?.code === "FREE_USED" || body?.subscribe) {
+    if (body?.code === "SUBSCRIPTION_REQUIRED" || body?.code === "FREE_USED" || body?.subscribe) {
       throw Object.assign(
-        new Error("Your free generation has been used. Subscribe to a plan to keep creating."),
+        new Error("A paid plan is required to generate music. Subscribe to continue."),
         { subscribe: true },
       );
     }
@@ -197,61 +193,59 @@ export function StudioClient({ brief, persona }: { brief: string; persona: strin
     throw new Error("Generation stopped.");
   };
 
-  /* ---------------------------------------------------- local (Web Audio) */
-  const generateLocally = async (prompt: string, nextTake: number) => {
-    setProgressNote("Layering waveforms locally with the Web Audio API");
-    const song = await renderSong({ brief: prompt, style, take: nextTake });
-    const src = URL.createObjectURL(song.blob);
-    sourceUrls.current.push(src);
-    return {
-      title: song.title,
-      meta: `${style} · ${song.keyName} · ${song.bpm} BPM · Take ${nextTake}`,
-      gradient: GRADIENTS[nextTake % GRADIENTS.length],
-      src,
-      cover: null,
-      downloadName: `flow-ai-music-take-${nextTake}.wav`,
-      bpm: song.bpm,
-      keyName: song.keyName,
-    } as Take;
+  const reportGate = (kind: "signIn" | "subscribe" | null, message: string) => {
+    setLastErrorKind(kind);
+    setError(message);
   };
 
   const generate = async (text: string) => {
     if (!text.trim() || generating) return;
     const prompt = text.trim();
-    const nextTake = take + 1;
-    const model = studio?.models.find((m) => m.id === modelId) || studio?.models[0];
-    const useAi = Boolean(studio?.seeapiReady && studio?.signedIn && model);
 
+    /* Entitlement gate — no local/browserside audio fallback: generation is
+       an AI service and always requires a signed-in, paid account. */
+    if (!studio) {
+      reportGate(null, "Checking your session… please try again in a moment.");
+      return;
+    }
+    if (!studio.signedIn) {
+      reportGate("signIn", "Sign in with Google and subscribe to a plan to generate AI music.");
+      return;
+    }
+    if (!studio.paid) {
+      reportGate("subscribe", "A paid plan is required to generate music. Subscribe to continue.");
+      return;
+    }
+    const model = studio.models.find((m) => m.id === modelId) || studio.models[0];
+    if (!model) {
+      reportGate(null, "No AI music model is available right now. Please try again soon.");
+      return;
+    }
+
+    const nextTake = take + 1;
     setTake(nextTake);
     pushMessage({ id: Date.now(), role: "user", text: prompt });
     setInput("");
     setGenerating(true);
     setProgress(0);
     setError(null);
-    setProgressNote(
-      useAi ? `Generating with ${model!.label} via SeeAPI…` : "Layering waveforms locally with the Web Audio API",
-    );
+    setLastErrorKind(null);
+    setProgressNote(`Generating with ${model.label} via SeeAPI…`);
 
     const ticker = window.setInterval(() => {
       setProgress((value) => Math.min(92, value + 6));
     }, 70);
 
     try {
-      const result: Take | null = useAi
-        ? await generateWithSeeApi(prompt, model!)
-        : await generateLocally(prompt, nextTake);
+      const result = await generateWithSeeApi(prompt, model);
       if (!result) throw new Error("Generation failed.");
       window.clearInterval(ticker);
       setProgress(100);
       setCurrent(result);
-      latestSrc.current = result.src;
-      const flavor = useAi
-        ? `${model!.label} generated this take${result.cover ? " with cover art" : ""}. Press play to hear it, or download the MP3.`
-        : `Take ${nextTake} is ready — built from layered sine, triangle and sawtooth waves in your browser. Press play to hear it, or download the WAV.`;
       pushMessage({
         id: Date.now() + 1,
         role: "assistant",
-        text: flavor,
+        text: `${model.label} generated this take${result.cover ? " with cover art" : ""}. Press play to hear it, or download the MP3.`,
         result,
       });
     } catch (err) {
@@ -262,8 +256,7 @@ export function StudioClient({ brief, persona }: { brief: string; persona: strin
         : (err as { signIn?: boolean })?.signIn
           ? "signIn"
           : null;
-      setLastErrorKind(kind);
-      setError(message);
+      reportGate(kind, message);
     } finally {
       setGenerating(false);
     }
@@ -278,10 +271,13 @@ export function StudioClient({ brief, persona }: { brief: string; persona: strin
   const lengthLabel = current
     ? `${Math.floor(minutes / 60)}:${(minutes % 60).toString().padStart(2, "0")}`
     : "3:12";
-  const aiPath = Boolean(studio?.seeapiReady && studio?.signedIn);
+  const aiPath = Boolean(studio?.paid && studio?.seeapiReady);
+  const signInHref =
+    typeof window !== "undefined"
+      ? `/api/auth/google/start?next=${encodeURIComponent(window.location.pathname + window.location.search)}`
+      : "/api/auth/google/start?next=/studio";
 
-  /* AI takes download through the server proxy so the usage ledger can count
-     them; local Web Audio takes keep their direct blob URL. */
+  /* AI takes download through the server proxy so the usage ledger can count them. */
   const downloadHref = (take: Take) =>
     take.taskId && /^https?:\/\//i.test(take.src)
       ? `/api/music/download?task=${encodeURIComponent(take.taskId)}&src=${encodeURIComponent(take.src)}&name=${encodeURIComponent(take.downloadName)}`
@@ -355,9 +351,14 @@ export function StudioClient({ brief, persona }: { brief: string; persona: strin
                   View plans
                 </a>
               ) : lastErrorKind === "signIn" ? (
-                <a className="btn btn-primary btn-sm" href="/api/auth/google/start?next=/studio">
-                  Sign in with Google
-                </a>
+                <>
+                  <a className="btn btn-primary btn-sm" href={signInHref}>
+                    Sign in with Google
+                  </a>
+                  <a className="btn btn-ghost btn-sm" href="/pricing">
+                    View plans
+                  </a>
+                </>
               ) : null}
             </div>
           )}
@@ -427,12 +428,12 @@ export function StudioClient({ brief, persona }: { brief: string; persona: strin
 
       <aside className="studio-panel studio-aside" aria-label="Track parameters">
         <h2>Current track</h2>
-        <div className="param-row"><span>Model</span><b>{aiPath ? (studio?.models.find((m) => m.id === modelId)?.label || "AI Music") : "Local synthesis"}</b></div>
+        <div className="param-row"><span>Model</span><b>{aiPath ? (studio?.models.find((m) => m.id === modelId)?.label || "AI Music") : "AI Music (paid plan)"}</b></div>
         <div className="param-row"><span>Tempo</span><b>{current ? (current.bpm ? `${current.bpm} BPM` : "—") : "104 BPM"}</b></div>
         <div className="param-row"><span>Key / tags</span><b>{current ? (current.keyName || "—") : "F major"}</b></div>
         <div className="param-row"><span>Length</span><b>{lengthLabel}</b></div>
         <div className="param-row"><span>Vocals</span><b>{instrumental ? "Instrumental" : "Vocal song"}</b></div>
-        <div className="param-row"><span>Format</span><b>{aiPath ? "MP3 + cover" : "Mixed WAV"}</b></div>
+        <div className="param-row"><span>Format</span><b>MP3 + cover</b></div>
         <div className="param-row"><span>Style</span><b>{style}</b></div>
         {aiPath && studio?.usage && (
           <div className="param-row">
@@ -457,8 +458,8 @@ export function StudioClient({ brief, persona }: { brief: string; persona: strin
         )}
         <p className="aside-note">
           {aiPath
-            ? `AI takes are generated by ${studio?.models.find((m) => m.id === modelId)?.label || "the selected AI music model"} via SeeAPI at the model's default length. Your first take is free — after that, plans include monthly credits and downloads.`
-            : "Sign in with Google to generate your first free AI track with the SeeAPI music models."}
+            ? `AI takes are generated by ${studio?.models.find((m) => m.id === modelId)?.label || "the selected AI music model"} via SeeAPI at the model's default length. Monthly credits and downloads come with your plan.`
+            : "Sign in with Google and choose a paid plan to generate AI music."}
         </p>
       </aside>
     </div>

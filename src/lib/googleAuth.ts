@@ -2,14 +2,17 @@
    Credentials reused from the BuzzyAI workbench project. */
 
 const DEFAULT_CLIENT_ID =
-  "341028545013-1q26l6sms0th18vbc5a0e62hc30labsb.apps.googleusercontent.com";
+  "241786199897-k6a3on9fim2r337krhrlciojqappra0f.apps.googleusercontent.com";
 const DEFAULT_REDIRECT_URI = "https://www.flowaimusic.com/api/auth/google/callback";
 
-export function googleConfig() {
+export function googleConfig(redirectUri?: string) {
   return {
     clientId: String(process.env.GOOGLE_CLIENT_ID || DEFAULT_CLIENT_ID).trim(),
     clientSecret: String(process.env.GOOGLE_CLIENT_SECRET || "").trim(),
-    redirectUri: String(process.env.GOOGLE_REDIRECT_URI || DEFAULT_REDIRECT_URI).trim(),
+    /* The callback must match the host the visitor is actually on. An env
+       value left over from local development (localhost) would make Google
+       reject every production sign-in with redirect_uri_mismatch. */
+    redirectUri: String(redirectUri || process.env.GOOGLE_REDIRECT_URI || DEFAULT_REDIRECT_URI).trim(),
     tokenUrl: String(process.env.GOOGLE_TOKEN_URL || "https://oauth2.googleapis.com/token").trim(),
     userInfoUrl: String(
       process.env.GOOGLE_USERINFO_URL || "https://www.googleapis.com/oauth2/v3/userinfo",
@@ -22,8 +25,8 @@ export function googleConfigured(): boolean {
   return Boolean(cfg.clientId && cfg.clientSecret && cfg.redirectUri);
 }
 
-export function buildGoogleAuthUrl(state: string): string {
-  const cfg = googleConfig();
+export function buildGoogleAuthUrl(state: string, redirectUri?: string): string {
+  const cfg = googleConfig(redirectUri);
   const params = new URLSearchParams({
     client_id: cfg.clientId,
     redirect_uri: cfg.redirectUri,
@@ -36,8 +39,11 @@ export function buildGoogleAuthUrl(state: string): string {
   return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 }
 
-export async function exchangeGoogleCode(code: string): Promise<{ access_token: string }> {
-  const cfg = googleConfig();
+export async function exchangeGoogleCode(
+  code: string,
+  redirectUri?: string,
+): Promise<{ access_token: string }> {
+  const cfg = googleConfig(redirectUri);
   if (!cfg.clientSecret) throw new Error("Google sign-in is not configured on this server.");
   const res = await fetch(cfg.tokenUrl, {
     method: "POST",

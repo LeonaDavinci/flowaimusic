@@ -2,7 +2,7 @@ import { createClient, type Client } from "@libsql/client";
 import fs from "node:fs";
 import path from "node:path";
 
-/* Server-side usage ledger (credits / downloads / free take) stored in Turso.
+/* Server-side usage ledger (credits / downloads) stored in Turso.
    - TURSO_DATABASE_URL + TURSO_AUTH_TOKEN  -> Turso (production requirement)
    - local dev (no VERCEL env)              -> sandboxed file: SQLite
    - Vercel without Turso config            -> ledger missing: generation and
@@ -187,26 +187,18 @@ export async function consumeGeneration(
           ON CONFLICT (email) DO NOTHING`,
     args: [email, now],
   });
-  if (paid) {
-    const res = await c.execute({
-      sql: "UPDATE usage_accounts SET credits = credits - ?, updated_at = ? WHERE email = ? AND credits >= ?",
-      args: [cost, now, email, cost],
-    });
-    if (res.rowsAffected === 0) {
-      return { ok: false, reason: "no_credits" };
-    }
-  } else {
-    const res = await c.execute({
-      sql: "UPDATE usage_accounts SET free_used = 1, updated_at = ? WHERE email = ? AND free_used = 0",
-      args: [now, email],
-    });
-    if (res.rowsAffected === 0) {
-      return { ok: false, reason: "free_used" };
-    }
+  /* Free generation was removed: every generation draws down paid credits. */
+  if (!paid) return { ok: false, reason: "free_used" };
+  const res = await c.execute({
+    sql: "UPDATE usage_accounts SET credits = credits - ?, updated_at = ? WHERE email = ? AND credits >= ?",
+    args: [cost, now, email, cost],
+  });
+  if (res.rowsAffected === 0) {
+    return { ok: false, reason: "no_credits" };
   }
   await c.execute({
     sql: "INSERT INTO usage_events (email, kind, amount, meta, created_at) VALUES (?, 'generate', ?, ?, ?)",
-    args: [email, paid ? -cost : 0, modelId, now],
+    args: [email, -cost, modelId, now],
   });
   return { ok: true, account: (await getUsage(email))! };
 }
@@ -214,20 +206,14 @@ export async function consumeGeneration(
 export async function consumeDownload(email: string, { paid }: { paid: boolean }): Promise<ConsumeResult> {
   const c = await db();
   const now = Date.now();
-  if (!paid) {
-    /* Free accounts keep 1 download for their single free take. */
-    const res = await c.execute({
-      sql: "UPDATE usage_accounts SET downloads = downloads - 1, updated_at = ? WHERE email = ? AND downloads >= 1 AND free_used = 1",
-      args: [now, email],
-    });
-    if (res.rowsAffected === 0) return { ok: false, reason: "no_downloads" };
-  } else {
-    const res = await c.execute({
-      sql: "UPDATE usage_accounts SET downloads = downloads - 1, updated_at = ? WHERE email = ? AND downloads >= 1",
-      args: [now, email],
-    });
-    if (res.rowsAffected === 0) return { ok: false, reason: "no_downloads" };
-  }
+  /* Downloads are a paid-plan entitlement; free generation and its
+     one-off download allowance no longer exist. */
+  if (!paid) return { ok: false, reason: "no_downloads" };
+  const res = await c.execute({
+    sql: "UPDATE usage_accounts SET downloads = downloads - 1, updated_at = ? WHERE email = ? AND downloads >= 1",
+    args: [now, email],
+  });
+  if (res.rowsAffected === 0) return { ok: false, reason: "no_downloads" };
   await c.execute({
     sql: "INSERT INTO usage_events (email, kind, amount, meta, created_at) VALUES (?, 'download', -1, '', ?)",
     args: [email, now],

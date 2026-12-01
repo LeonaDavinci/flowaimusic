@@ -1,11 +1,5 @@
 import { NextResponse } from "next/server";
-import {
-  cookieFrom,
-  cookieString,
-  createSignedToken,
-  readSignedToken,
-  sessionFromRequest,
-} from "@/lib/auth/session";
+import { sessionFromRequest } from "@/lib/auth/session";
 import {
   buildMusicRequest,
   getMusicModel,
@@ -21,21 +15,23 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const NO_STORE = { headers: { "Cache-Control": "no-store" } };
-const FREE_USED_COOKIE = "flow_free_used";
-const FREE_USED_TTL_S = 365 * 24 * 3600;
 
 /* ----------------------------------------------------------- entitlements */
 const PAID_PLANS = new Set(["creator", "pro", "studio"]);
 
-function isPaid(plan: string | undefined): boolean {
+function isPaid(plan: string | undefined | null): boolean {
   return PAID_PLANS.has(String(plan || "").toLowerCase());
 }
 
-type FreeUseMark = { email: string };
-
-function freeUsedFor(request: Request, email: string): boolean {
-  const mark = readSignedToken<FreeUseMark>(cookieFrom(request, FREE_USED_COOKIE));
-  return Boolean(mark && mark.email === email);
+function subscriptionRequired() {
+  return NextResponse.json(
+    {
+      error: "A paid plan is required to generate music. Subscribe to continue.",
+      code: "SUBSCRIPTION_REQUIRED",
+      subscribe: true,
+    },
+    { status: 402, ...NO_STORE },
+  );
 }
 
 /* ---------------------------------------------------------------- rate limit
@@ -68,12 +64,11 @@ function rateLimit(key: string): { ok: boolean; retryAfterSec: number } {
 
 /* Submit a text-to-music generation to SeeAPI.
    Access rules (server-side ledger in Turso):
-   - Google sign-in is required for every generation.
+   - Google sign-in and an active paid plan are required for EVERY generation.
    - Paid plans draw down their monthly credits per generation
      (24-35 credits per song, by model: M1 24, M2 29, M3 35); the allowance
      refills at the start of each billing month.
-   - Everyone else gets exactly one free take; the marker lives in the
-     usage_accounts table (the signed cookie is kept as a legacy fallback). */
+   - There is no free or local generation path. */
 export async function POST(request: Request) {
   const session = sessionFromRequest(request);
   if (!session) {
@@ -83,8 +78,6 @@ export async function POST(request: Request) {
     );
   }
 
-  const paid = isPaid(session.plan);
-  const plan = paid ? getPlanById(session.plan) : null;
   const ledgerReady = ledgerMode() !== "missing";
   if (!ledgerReady) {
     return NextResponse.json(
@@ -95,6 +88,19 @@ export async function POST(request: Request) {
       { status: 503, ...NO_STORE },
     );
   }
+
+  /* The signed session is the primary entitlement; the ledger is the
+     fallback so a webhook-granted plan still works with a stale cookie. */
+  let account = await getUsage(session.email);
+  const activePlanId = isPaid(session.plan)
+    ? session.plan
+    : isPaid(account?.plan)
+      ? account!.plan
+      : null;
+  if (!activePlanId) return subscriptionRequired();
+  const plan = getPlanById(activePlanId);
+  if (!plan) return subscriptionRequired();
+  const paid = true;
 
   let body: {
     prompt?: string;
@@ -148,31 +154,16 @@ export async function POST(request: Request) {
   }
 
   /* Ledger pre-check: fail fast before calling SeeAPI. */
-  let account = await getUsage(session.email);
-  if (paid && plan) {
-    account = await refreshAllowance(session.email, plan.id, plan.creditsValue, plan.downloadsValue);
-    if ((account?.credits ?? 0) < model.credits) {
-      return NextResponse.json(
-        {
-          error: "You are out of credits for this month. Subscribe to a higher plan or wait for your next billing cycle.",
-          code: "CREDITS_EXHAUSTED",
-          subscribe: true,
-        },
-        { status: 402, ...NO_STORE },
-      );
-    }
-  } else {
-    const cookieUsed = freeUsedFor(request, session.email);
-    if ((account && account.freeUsed) || (!account && cookieUsed)) {
-      return NextResponse.json(
-        {
-          error: "Your free generation has been used. Subscribe to a plan to keep creating.",
-          code: "FREE_USED",
-          subscribe: true,
-        },
-        { status: 402, ...NO_STORE },
-      );
-    }
+  account = await refreshAllowance(session.email, plan.id, plan.creditsValue, plan.downloadsValue);
+  if ((account?.credits ?? 0) < model.credits) {
+    return NextResponse.json(
+      {
+        error: "You are out of credits for this month. Subscribe to a higher plan or wait for your next billing cycle.",
+        code: "CREDITS_EXHAUSTED",
+        subscribe: true,
+      },
+      { status: 402, ...NO_STORE },
+    );
   }
 
   const payload = buildMusicRequest({
@@ -200,23 +191,14 @@ export async function POST(request: Request) {
     }
 
     /* Bookkeeping happens only after SeeAPI accepted the task, so a failed
-       submission never burns credits or the free take. */
+       submission never burns credits. */
     const consumed = await consumeGeneration(session.email, {
       paid,
       cost: model.credits,
       modelId: model.id,
     });
     if (!consumed.ok) {
-      if (consumed.reason === "free_used") {
-        return NextResponse.json(
-          {
-            error: "Your free generation has been used. Subscribe to a plan to keep creating.",
-            code: "FREE_USED",
-            subscribe: true,
-          },
-          { status: 402, ...NO_STORE },
-        );
-      }
+      if (consumed.reason === "free_used") return subscriptionRequired();
       /* Concurrent requests raced past the pre-check and drained the balance. */
       return NextResponse.json(
         {
@@ -228,16 +210,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const headers: Record<string, string> = { ...NO_STORE.headers };
-    if (!paid) {
-      /* Keep the signed free-take cookie in sync (legacy clients). */
-      headers["Set-Cookie"] = cookieString(
-        FREE_USED_COOKIE,
-        createSignedToken({ email: session.email } satisfies FreeUseMark, FREE_USED_TTL_S),
-        FREE_USED_TTL_S,
-      );
-    }
-    const remaining = paid ? consumed.account.credits : null;
     const response = NextResponse.json(
       {
         id: task.id,
@@ -245,10 +217,10 @@ export async function POST(request: Request) {
         stage: task.stage,
         model: model.id,
         modelLabel: model.label,
-        creditsRemaining: remaining,
+        creditsRemaining: consumed.account.credits,
         statusUrl: `/api/music/status?id=${encodeURIComponent(task.id)}`,
       },
-      { status: 202, headers },
+      { status: 202, ...NO_STORE },
     );
     return response;
   } catch (e) {

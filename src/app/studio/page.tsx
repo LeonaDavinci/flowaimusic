@@ -32,13 +32,13 @@ export default async function StudioPage({
           <div className="crumbs">
             <Link href="/">Home</Link> <span>/</span> <span>Studio</span>
           </div>
-          <span className="notice">Local synthesis · No account or upload required</span>
+          <span className="notice">AI generation · Google sign-in + paid plan required</span>
           <h1>Your studio session.</h1>
           <p>
             Your brief is already on the board. Pick a style and press Generate:
-            real audio is layered from multiple waveforms in your browser, then
-            ready to play or download. Change the style or describe a new song
-            to make another take.
+            a full-length track is created by the selected AI music model and
+            ready to play or download. Generation requires a paid plan; change
+            the style or describe a new song to make another take.
           </p>
         </div>
       </section>

@@ -30,7 +30,10 @@ export async function GET(request: Request) {
 
   let profile;
   try {
-    const tokens = await exchangeGoogleCode(code);
+    const tokens = await exchangeGoogleCode(
+      code,
+      new URL("/api/auth/google/callback", url.origin).toString(),
+    );
     profile = await fetchGoogleProfile(tokens.access_token);
   } catch (err) {
     console.error("[auth/google] exchange failed:", (err as Error).message);

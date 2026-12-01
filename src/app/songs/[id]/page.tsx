@@ -116,8 +116,8 @@ export default async function SongPage({ params }: Params) {
                   <strong>Audio not published for this sample.</strong>
                   <p>
                     We do not publish audio we cannot stand behind. Run this exact
-                    prompt in the studio and you get your own take back — the first
-                    one is free with a Google sign-in.
+                    prompt in the studio with a paid plan and you get your own
+                    take back.
                   </p>
                 </div>
               )}

@@ -64,7 +64,7 @@ export default function AigcPolicyPage() {
           This policy applies to every prompt you submit and every output you generate,
           download or share through the service, including music, lyrics, sound effects,
           music videos, cover imagery and any derived material. It applies whether you
-          use the free demo or a paid plan.
+          use the service on any paid plan.
         </p>
 
         <h2>2. Content standards and prohibited categories</h2>

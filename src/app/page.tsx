@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMetadata({
   title: "Flow AI Music — AI Music Creator & Music Studio",
   description:
-    "Flow AI Music is an AI music creator for making original music from text. Generate full songs, edit any section and split stems — one free track to start, music video creation planned.",
+    "Flow AI Music is an AI music creator for making original music from text. Generate full songs, edit any section and split stems with a paid plan from $6/month; music video creation is planned.",
   path: "/",
   keywords: [
     "AI music generator",
@@ -30,7 +30,7 @@ export const metadata: Metadata = pageMetadata({
     "make music with AI",
     "text to music",
     "AI music studio",
-    "free AI music generator",
+    "AI music subscription",
   ],
 });
 
@@ -67,7 +67,7 @@ export default function HomePage() {
             <div className="hero-stats">
               <span><b>3</b> AI music models</span>
               <span><b>4</b> stems per track</span>
-              <span><b>1</b> free AI track</span>
+              <span><b>$6</b>/mo Creator plan</span>
             </div>
           </div>
           <div className="hero-visual">
@@ -89,8 +89,8 @@ export default function HomePage() {
             <div className="purpose-card">
               <h3>The purpose of this app</h3>
               <p>
-                Flow AI Music is an AI-powered music studio that runs entirely
-                in your browser. You describe a song in plain language — genre,
+                Flow AI Music is a cloud-based AI music studio you open in your
+                browser. You describe a song in plain language — genre,
                 mood, tempo, instruments — and the app generates a
                 full-length original track with vocals, structure and feeling.
                 You can then edit sections, split stems, and export your
@@ -98,20 +98,20 @@ export default function HomePage() {
               </p>
             </div>
             <div className="purpose-card">
-              <h3>Free to try — no card needed</h3>
+              <h3>Browse freely — create with a plan</h3>
               <p>
-                Explore this page without an account. To generate, sign in
-                with Google: every new account gets one free AI-generated
-                song at the model's default length. After that free take, a
-                subscription unlocks more — browse the{" "}
+                Explore this page and listen to sample tracks without an
+                account. To generate your own music, sign in with Google and
+                choose a paid plan — the Creator plan starts at $6 per month
+                with 2,400 credits and 60 downloads. See the{" "}
                 <Link href="/pricing">plans</Link> any time.
               </p>
             </div>
             <div className="purpose-card">
               <h3>Why we offer Google sign-in</h3>
               <p>
-                Google sign-in is required for AI generation so each account
-                receives its free take and its subscription benefits. We
+                Google sign-in is required for AI generation so each paid
+                subscription is attached to the right library and credits. We
                 request only your name, email address and profile picture —
                 never your Google password, and your Google data is never
                 used for advertising or AI training. See our{" "}

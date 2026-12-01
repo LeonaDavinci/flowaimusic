@@ -58,14 +58,20 @@ export function softwareApplicationSchema() {
     offers: [
       {
         "@type": "Offer",
-        name: "Free",
-        price: "0",
+        name: "Creator",
+        price: "6",
         priceCurrency: "USD",
       },
       {
         "@type": "Offer",
-        name: "Creator",
-        price: "6",
+        name: "Pro",
+        price: "18",
+        priceCurrency: "USD",
+      },
+      {
+        "@type": "Offer",
+        name: "Studio",
+        price: "28",
         priceCurrency: "USD",
       },
     ],

@@ -32,7 +32,7 @@ const data: CompareData = {
     { label: "Approx. songs / month", values: ["~100", "Not stated as a song count", "Not stated as a song count"] },
     { label: "Song downloads / month", values: ["60", "Not stated on pricing page", "Not stated on pricing page"] },
     { label: "Commercial use", values: ["Included on paid plans", "Not stated on the pricing page excerpt", "Not stated on the pricing page excerpt"] },
-    { label: "Free tier", values: ["1 free song after Google sign-in", "10 credits/day, 100/month; 3 full-length songs/day", "—"] },
+    { label: "Free tier", values: ["No free generation; paid plan required", "10 credits/day, 100/month; 3 full-length songs/day", "—"] },
     { label: "Concurrent generations", values: ["4 on Creator, 8 on Pro, 16 on Studio", "6", "Not stated on the pricing page excerpt"] },
     { label: "Editing tools", values: ["Section revision in plain language; stems on higher tiers", "Music and lyric editing, voice control, style reference", "Same as Standard, higher limits"] },
     { label: "Public song community", values: ["Sample track pages, no live community feed", "Large public community feed", "Large public community feed"] },
@@ -45,7 +45,7 @@ const data: CompareData = {
       heading: "Price, credits and limits",
       paragraphs: [
         "Flow Creator is $6 per month for a limited time (regularly $9) with 2,400 credits and about 100 full songs at the lowest-cost model; Udio Standard is $10 per month, or $8 per month on annual billing, with 2,400 credits per month. Udio Pro is $30 per month, or $24 annually, with 6,000 credits.",
-        "Udio's pricing page states a free allowance of 10 credits per day and 100 per month, with up to three full-length 2:10 songs per day. Flow requires a Google sign-in and offers one free full song per account. Credit numbers are not directly comparable between the two systems, so focus on output and limits that matter to you.",
+        "Udio's pricing page states a free allowance of 10 credits per day and 100 per month, with up to three full-length 2:10 songs per day. Flow requires a Google sign-in and an active paid plan to generate; there is no free generation tier. Credit numbers are not directly comparable between the two systems, so focus on output and limits that matter to you.",
       ],
     },
     {
@@ -77,7 +77,7 @@ const data: CompareData = {
     },
     {
       q: "Does Udio offer more free music than Flow?",
-      a: "Udio lists a recurring free quota of 10 credits per day and 100 per month with a limit of three full-length songs per day. Flow gives one free full song per signed-in account. Udio's free allowance is larger for ongoing experimentation.",
+      a: "Udio lists a recurring free quota of 10 credits per day and 100 per month with a limit of three full-length songs per day. Flow has no free generation tier — a paid plan is required — so Udio is the option for ongoing free experimentation.",
     },
     {
       q: "Which tool has more editing features?",
@@ -94,7 +94,7 @@ const data: CompareData = {
     { label: "Flow AI Music pricing page", url: "https://www.flowaimusic.com/pricing", checked: "2026-11-27" },
   ],
   ctaTitle: "Put both tools to the same test.",
-  ctaSubtitle: "One prompt, one free song — listen before you subscribe to anything.",
+  ctaSubtitle: "See the plan that fits your output, then run the same prompt through both tools.",
 };
 
 export default function Page() {

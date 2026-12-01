@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { sessionFromRequest } from "@/lib/auth/session";
 import { fetchMusicGeneration, parseMusicTask } from "@/lib/seeapiMusic";
-import { consumeDownload, ledgerMode, refreshAllowance } from "@/lib/usage";
+import { consumeDownload, getUsage, ledgerMode, refreshAllowance } from "@/lib/usage";
 import { getPlanById } from "@/lib/content";
 
 export const runtime = "nodejs";
@@ -11,9 +11,19 @@ const NO_STORE = { headers: { "Cache-Control": "no-store" } };
 
 const PAID_PLANS = new Set(["creator", "pro", "studio"]);
 
-function isPaid(plan: string | undefined): boolean {
+function isPaid(plan: string | undefined | null): boolean {
   return PAID_PLANS.has(String(plan || "").toLowerCase());
 }
+
+const subscriptionRequired = () =>
+  NextResponse.json(
+    {
+      error: "A paid plan is required to download music. Subscribe to continue.",
+      code: "SUBSCRIPTION_REQUIRED",
+      subscribe: true,
+    },
+    { status: 402, ...NO_STORE },
+  );
 
 function safeFileName(raw: string | null): string {
   const base = String(raw || "flow-ai-music-take")
@@ -75,12 +85,18 @@ export async function GET(request: Request) {
     );
   }
 
-  const paid = isPaid(session.plan);
-  const plan = paid ? getPlanById(session.plan) : null;
-  if (paid && plan) {
-    await refreshAllowance(session.email, plan.id, plan.creditsValue, plan.downloadsValue);
-  }
-  const consumed = await consumeDownload(session.email, { paid });
+  const account = await getUsage(session.email);
+  const activePlanId = isPaid(session.plan)
+    ? session.plan
+    : isPaid(account?.plan)
+      ? account!.plan
+      : null;
+  if (!activePlanId) return subscriptionRequired();
+  const plan = getPlanById(activePlanId);
+  if (!plan) return subscriptionRequired();
+
+  await refreshAllowance(session.email, plan.id, plan.creditsValue, plan.downloadsValue);
+  const consumed = await consumeDownload(session.email, { paid: true });
   if (!consumed.ok) {
     return NextResponse.json(
       {

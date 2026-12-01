@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMetadata({
   title: "AI Music Creator — Make Original Music with Flow Music AI | Flow AI Music",
   description:
-    "Flow Music AI is an AI music creator for artists, video makers and producers. Create music from a sentence, edit any section, split stems, make music videos and publish — free to start.",
+    "Flow Music AI is an AI music creator for artists, video makers and producers. Create music from a sentence, edit any section, split stems, make music videos and publish with a paid plan from $6/month.",
   path: "/ai-music-creator",
   keywords: [
     "ai music creator",
@@ -57,7 +57,7 @@ const FAQS = [
   },
   {
     q: "Can I use the music commercially?",
-    a: "The free plan is for experimenting. Paid plans include a commercial use licence, plus WAV and stem downloads for production workflows.",
+    a: "All paid plans include a commercial use licence, plus WAV and stem downloads on higher tiers for production workflows.",
   },
   {
     q: "Do I need to know music production?",
@@ -101,7 +101,7 @@ export default function AiMusicCreatorPage() {
           </p>
           <div className="section-actions">
             <Link href="/studio" className="btn btn-primary btn-lg" data-track="cta_click" data-placement="ai_music_creator_hero">
-              Create music free <Icon name="arrow" size={17} />
+              See the plans <Icon name="arrow" size={17} />
             </Link>
             <Link href="/explore" className="btn btn-ghost btn-lg">Hear the music</Link>
           </div>
@@ -202,7 +202,7 @@ export default function AiMusicCreatorPage() {
 
       <CtaBanner
         title="Make your next piece of music."
-        subtitle="Flow Music AI is free to start — no credit card, no setup, no theory required."
+        subtitle="Flow Music AI is one sentence away — pick a plan from $6/month, no gear and no theory required."
       />
     </main>
   );

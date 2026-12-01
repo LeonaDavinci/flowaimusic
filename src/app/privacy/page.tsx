@@ -68,15 +68,13 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          AI music generation requires signing in. Every account receives one
-          free song generation; after that, a paid plan is needed. When you
-          generate, the text prompt you enter is sent to the
-          model provider named on our{" "}
+          AI music generation requires signing in with Google and an active
+          paid plan. When you generate, the text prompt you enter is sent to
+          the model provider named on our{" "}
           <Link href="/models">model disclosure page</Link> solely to produce
-          your audio. If the AI service is unavailable, the studio falls back
-          to local synthesis in your browser with the Web Audio API; in that
-          fallback mode nothing is uploaded and no microphone access is
-          requested.
+          your audio. Music is generated on the server through that provider;
+          the studio does not synthesise audio locally or request microphone
+          access.
         </p>
 
         <h2>2. How we use information</h2>
