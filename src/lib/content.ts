@@ -50,6 +50,7 @@ export const FOOTER_GROUPS = [
     links: [
       { href: "/ai-music-for-youtube", label: "Music for YouTube" },
       { href: "/ai-music-for-tiktok", label: "Music for TikTok" },
+      { href: "/tiktok-trending-music", label: "TikTok trending sounds" },
       { href: "/ai-music-for-games", label: "Music for games" },
       { href: "/ai-music-for-podcasts", label: "Music for podcasts" },
       { href: "/best-ai-music-generators", label: "Best AI music generators" },

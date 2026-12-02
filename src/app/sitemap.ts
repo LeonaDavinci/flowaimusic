@@ -15,6 +15,7 @@ const ROUTES: { path: string; priority: number; changeFrequency: "daily" | "week
   { path: "/compare/flow-vs-udio", priority: 0.6, changeFrequency: "monthly" },
   { path: "/ai-music-for-youtube", priority: 0.7, changeFrequency: "monthly" },
   { path: "/ai-music-for-tiktok", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/tiktok-trending-music", priority: 0.7, changeFrequency: "weekly" },
   { path: "/ai-music-for-games", priority: 0.7, changeFrequency: "monthly" },
   { path: "/ai-music-for-podcasts", priority: 0.7, changeFrequency: "monthly" },
   { path: "/guides/ai-music-generator", priority: 0.7, changeFrequency: "monthly" },

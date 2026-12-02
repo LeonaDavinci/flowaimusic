@@ -3655,3 +3655,77 @@ img.gen-art {
     gap: 16px;
   }
 }
+
+/* ------------------------------------------------ TikTok trending music cases */
+.tt-case {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 34px;
+  align-items: start;
+  padding: 34px 0;
+  border-top: 1px solid var(--line, #e8e4f2);
+}
+.tt-case:first-of-type {
+  border-top: 0;
+  padding-top: 8px;
+}
+.tt-case-copy h3 {
+  margin: 10px 0 14px;
+  font-size: 23px;
+  font-weight: 850;
+  line-height: 1.3;
+}
+.tt-why {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.tt-why li {
+  position: relative;
+  padding-left: 22px;
+  margin-bottom: 10px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink-2, #4a4560);
+}
+.tt-why li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--violet, #7b5cff), var(--cyan, #00c2ff));
+}
+.tt-case-link {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--violet-deep, #5a3df0);
+  text-decoration: none;
+}
+.tt-case-link:hover {
+  text-decoration: underline;
+}
+.tt-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, var(--violet, #7b5cff), var(--cyan, #00c2ff));
+}
+@media (max-width: 900px) {
+  .tt-case {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 28px 0;
+  }
+}
